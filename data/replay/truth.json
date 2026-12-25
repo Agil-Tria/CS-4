@@ -1,0 +1,209 @@
+[
+ {
+  "id": "FTP-BruteForce#1",
+  "scenario": "FTP-BruteForce",
+  "kelas": "bruteforce",
+  "src": "203.0.113.10",
+  "at": 5,
+  "first_flow": 5.00087,
+  "events": 1320
+ },
+ {
+  "id": "FTP-BruteForce#2",
+  "scenario": "FTP-BruteForce",
+  "kelas": "bruteforce",
+  "src": "203.0.113.11",
+  "at": 25,
+  "first_flow": 25.000972,
+  "events": 1320
+ },
+ {
+  "id": "FTP-BruteForce#3",
+  "scenario": "FTP-BruteForce",
+  "kelas": "bruteforce",
+  "src": "203.0.113.12",
+  "at": 45,
+  "first_flow": 45.000971,
+  "events": 1320
+ },
+ {
+  "id": "SSH-Bruteforce#1",
+  "scenario": "SSH-Bruteforce",
+  "kelas": "bruteforce",
+  "src": "203.0.113.20",
+  "at": 9,
+  "first_flow": 9.001,
+  "events": 699
+ },
+ {
+  "id": "SSH-Bruteforce#2",
+  "scenario": "SSH-Bruteforce",
+  "kelas": "bruteforce",
+  "src": "203.0.113.21",
+  "at": 29,
+  "first_flow": 29.001,
+  "events": 692
+ },
+ {
+  "id": "SSH-Bruteforce#3",
+  "scenario": "SSH-Bruteforce",
+  "kelas": "bruteforce",
+  "src": "203.0.113.22",
+  "at": 49,
+  "first_flow": 49.000478,
+  "events": 693
+ },
+ {
+  "id": "DoS-Hulk#1",
+  "scenario": "DoS-Hulk",
+  "kelas": "dos",
+  "src": "203.0.113.30",
+  "at": 13,
+  "first_flow": 13.000274,
+  "events": 140043
+ },
+ {
+  "id": "DoS-Hulk#2",
+  "scenario": "DoS-Hulk",
+  "kelas": "dos",
+  "src": "203.0.113.31",
+  "at": 33,
+  "first_flow": 33.000176,
+  "events": 132545
+ },
+ {
+  "id": "DoS-Hulk#3",
+  "scenario": "DoS-Hulk",
+  "kelas": "dos",
+  "src": "203.0.113.32",
+  "at": 53,
+  "first_flow": 53.000236,
+  "events": 126946
+ },
+ {
+  "id": "DoS-SlowHTTPTest#1",
+  "scenario": "DoS-SlowHTTPTest",
+  "kelas": "dos",
+  "src": "203.0.113.40",
+  "at": 17,
+  "first_flow": 17.000627,
+  "events": 1340
+ },
+ {
+  "id": "DoS-SlowHTTPTest#2",
+  "scenario": "DoS-SlowHTTPTest",
+  "kelas": "dos",
+  "src": "203.0.113.41",
+  "at": 37,
+  "first_flow": 37.000634,
+  "events": 1340
+ },
+ {
+  "id": "DoS-SlowHTTPTest#3",
+  "scenario": "DoS-SlowHTTPTest",
+  "kelas": "dos",
+  "src": "203.0.113.42",
+  "at": 57,
+  "first_flow": 57.001,
+  "events": 1340
+ },
+ {
+  "id": "PortScan-1Mar#1",
+  "scenario": "PortScan-1Mar",
+  "kelas": "portscan",
+  "src": "172.31.69.230",
+  "at": 21,
+  "first_flow": 21.000015,
+  "events": 1200
+ },
+ {
+  "id": "PortScan-1Mar#2",
+  "scenario": "PortScan-1Mar",
+  "kelas": "portscan",
+  "src": "172.31.69.231",
+  "at": 41,
+  "first_flow": 41.000792,
+  "events": 2169
+ },
+ {
+  "id": "PortScan-1Mar#3",
+  "scenario": "PortScan-1Mar",
+  "kelas": "portscan",
+  "src": "172.31.69.232",
+  "at": 61,
+  "first_flow": 61.000631,
+  "events": 1622
+ },
+ {
+  "id": "Web-23Feb#1",
+  "scenario": "Web-23Feb",
+  "kelas": "webattack",
+  "src": "203.0.113.60",
+  "at": 25,
+  "first_flow": 25.001,
+  "events": 208
+ },
+ {
+  "id": "Web-23Feb#2",
+  "scenario": "Web-23Feb",
+  "kelas": "webattack",
+  "src": "203.0.113.61",
+  "at": 45,
+  "first_flow": 45.001,
+  "events": 208
+ },
+ {
+  "id": "Web-23Feb#3",
+  "scenario": "Web-23Feb",
+  "kelas": "webattack",
+  "src": "203.0.113.62",
+  "at": 65,
+  "first_flow": 65.001,
+  "events": 204
+ },
+ {
+  "id": "16-02_69.8",
+  "scenario": "benign",
+  "kelas": "benign",
+  "src": "172.31.69.8",
+  "at": 0,
+  "first_flow": 0.0,
+  "events": 223
+ },
+ {
+  "id": "16-02_69.13",
+  "scenario": "benign",
+  "kelas": "benign",
+  "src": "172.31.69.13",
+  "at": 0,
+  "first_flow": 0.0,
+  "events": 212
+ },
+ {
+  "id": "16-02_69.19",
+  "scenario": "benign",
+  "kelas": "benign",
+  "src": "172.31.69.19",
+  "at": 0,
+  "first_flow": 0.0,
+  "events": 55
+ },
+ {
+  "id": "23-02_69.4",
+  "scenario": "benign",
+  "kelas": "benign",
+  "src": "172.31.69.4",
+  "at": 0,
+  "first_flow": 0.0,
+  "events": 158
+ },
+ {
+  "id": "23-02_69.30",
+  "scenario": "benign",
+  "kelas": "benign",
+  "src": "172.31.69.30",
+  "at": 0,
+  "first_flow": 0.0,
+  "events": 91
+ }
+]

@@ -1,0 +1,1 @@
+{"batch_512_p50_ms": 454.5, "batch_512_p95_ms": 485.9, "alur_per_detik_jenuh": 1000, "catatan": "XAI dihitung untuk semua alur ber-alert; antrean menumpuk saat replay DoS-Hulk 1x"}

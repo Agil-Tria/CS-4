@@ -1,0 +1,8 @@
+skenario,kelas,n,terdeteksi,kelas_tepat
+DoS-Hulk,dos,50000,1.0,1.0
+DoS-SlowHTTPTest,dos,50000,1.0,0.0
+FTP-BruteForce,bruteforce,50000,1.0,1.0
+PortScan-1Mar,portscan,50000,0.9996,0.9996
+SSH-Bruteforce,bruteforce,28272,1.0,1.0
+Web-23Feb,webattack,230,1.0,0.8956521739130435
+benign,benign,89067,0.0003817350982967878,0.9996182649017032

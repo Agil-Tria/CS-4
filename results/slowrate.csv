@@ -1,0 +1,211 @@
+sistem,jeda_s,skenario,n,recall
+Regresi Logistik (sebelum tuning),1,DoS-Hulk,771,0.9987029831387808
+Regresi Logistik (sebelum tuning),1,DoS-SlowHTTPTest,2671,0.9981280419318608
+Regresi Logistik (sebelum tuning),1,FTP-BruteForce,1463,0.9965823650034177
+Regresi Logistik (sebelum tuning),1,PortScan-1Mar,1892,0.6538054968287527
+Regresi Logistik (sebelum tuning),1,SSH-Bruteforce,1327,1.0
+Regresi Logistik (sebelum tuning),1,Web-23Feb,224,1.0
+Regresi Logistik (sebelum tuning),5,DoS-Hulk,156,1.0
+Regresi Logistik (sebelum tuning),5,DoS-SlowHTTPTest,616,0.9886363636363636
+Regresi Logistik (sebelum tuning),5,FTP-BruteForce,343,0.9795918367346939
+Regresi Logistik (sebelum tuning),5,PortScan-1Mar,725,0.3544827586206897
+Regresi Logistik (sebelum tuning),5,SSH-Bruteforce,317,1.0
+Regresi Logistik (sebelum tuning),5,Web-23Feb,219,1.0
+Regresi Logistik (sebelum tuning),15,DoS-Hulk,52,1.0
+Regresi Logistik (sebelum tuning),15,DoS-SlowHTTPTest,210,0.7714285714285715
+Regresi Logistik (sebelum tuning),15,FTP-BruteForce,116,0.7586206896551724
+Regresi Logistik (sebelum tuning),15,PortScan-1Mar,334,0.2844311377245509
+Regresi Logistik (sebelum tuning),15,SSH-Bruteforce,104,1.0
+Regresi Logistik (sebelum tuning),15,Web-23Feb,155,1.0
+Regresi Logistik (sebelum tuning),30,DoS-Hulk,26,1.0
+Regresi Logistik (sebelum tuning),30,DoS-SlowHTTPTest,104,0.0
+Regresi Logistik (sebelum tuning),30,FTP-BruteForce,59,0.0
+Regresi Logistik (sebelum tuning),30,PortScan-1Mar,211,0.07582938388625593
+Regresi Logistik (sebelum tuning),30,SSH-Bruteforce,56,1.0
+Regresi Logistik (sebelum tuning),30,Web-23Feb,147,1.0
+Regresi Logistik (sebelum tuning),60,DoS-Hulk,13,1.0
+Regresi Logistik (sebelum tuning),60,DoS-SlowHTTPTest,54,0.0
+Regresi Logistik (sebelum tuning),60,FTP-BruteForce,29,0.0
+Regresi Logistik (sebelum tuning),60,PortScan-1Mar,139,0.0
+Regresi Logistik (sebelum tuning),60,SSH-Bruteforce,27,1.0
+Regresi Logistik (sebelum tuning),60,Web-23Feb,101,1.0
+Random Forest (sebelum tuning),1,DoS-Hulk,771,1.0
+Random Forest (sebelum tuning),1,DoS-SlowHTTPTest,2671,1.0
+Random Forest (sebelum tuning),1,FTP-BruteForce,1463,1.0
+Random Forest (sebelum tuning),1,PortScan-1Mar,1892,0.5681818181818182
+Random Forest (sebelum tuning),1,SSH-Bruteforce,1327,1.0
+Random Forest (sebelum tuning),1,Web-23Feb,224,1.0
+Random Forest (sebelum tuning),5,DoS-Hulk,156,1.0
+Random Forest (sebelum tuning),5,DoS-SlowHTTPTest,616,1.0
+Random Forest (sebelum tuning),5,FTP-BruteForce,343,1.0
+Random Forest (sebelum tuning),5,PortScan-1Mar,725,0.25103448275862067
+Random Forest (sebelum tuning),5,SSH-Bruteforce,317,1.0
+Random Forest (sebelum tuning),5,Web-23Feb,219,1.0
+Random Forest (sebelum tuning),15,DoS-Hulk,52,1.0
+Random Forest (sebelum tuning),15,DoS-SlowHTTPTest,210,1.0
+Random Forest (sebelum tuning),15,FTP-BruteForce,116,1.0
+Random Forest (sebelum tuning),15,PortScan-1Mar,334,0.1407185628742515
+Random Forest (sebelum tuning),15,SSH-Bruteforce,104,1.0
+Random Forest (sebelum tuning),15,Web-23Feb,155,1.0
+Random Forest (sebelum tuning),30,DoS-Hulk,26,1.0
+Random Forest (sebelum tuning),30,DoS-SlowHTTPTest,104,1.0
+Random Forest (sebelum tuning),30,FTP-BruteForce,59,1.0
+Random Forest (sebelum tuning),30,PortScan-1Mar,211,0.06635071090047394
+Random Forest (sebelum tuning),30,SSH-Bruteforce,56,1.0
+Random Forest (sebelum tuning),30,Web-23Feb,147,1.0
+Random Forest (sebelum tuning),60,DoS-Hulk,13,1.0
+Random Forest (sebelum tuning),60,DoS-SlowHTTPTest,54,1.0
+Random Forest (sebelum tuning),60,FTP-BruteForce,29,1.0
+Random Forest (sebelum tuning),60,PortScan-1Mar,139,0.02877697841726619
+Random Forest (sebelum tuning),60,SSH-Bruteforce,27,1.0
+Random Forest (sebelum tuning),60,Web-23Feb,101,1.0
+LightGBM (sebelum tuning),1,DoS-Hulk,771,1.0
+LightGBM (sebelum tuning),1,DoS-SlowHTTPTest,2671,1.0
+LightGBM (sebelum tuning),1,FTP-BruteForce,1463,1.0
+LightGBM (sebelum tuning),1,PortScan-1Mar,1892,0.9170190274841438
+LightGBM (sebelum tuning),1,SSH-Bruteforce,1327,1.0
+LightGBM (sebelum tuning),1,Web-23Feb,224,1.0
+LightGBM (sebelum tuning),5,DoS-Hulk,156,1.0
+LightGBM (sebelum tuning),5,DoS-SlowHTTPTest,616,1.0
+LightGBM (sebelum tuning),5,FTP-BruteForce,343,1.0
+LightGBM (sebelum tuning),5,PortScan-1Mar,725,0.5737931034482758
+LightGBM (sebelum tuning),5,SSH-Bruteforce,317,1.0
+LightGBM (sebelum tuning),5,Web-23Feb,219,1.0
+LightGBM (sebelum tuning),15,DoS-Hulk,52,1.0
+LightGBM (sebelum tuning),15,DoS-SlowHTTPTest,210,1.0
+LightGBM (sebelum tuning),15,FTP-BruteForce,116,1.0
+LightGBM (sebelum tuning),15,PortScan-1Mar,334,0.46107784431137727
+LightGBM (sebelum tuning),15,SSH-Bruteforce,104,1.0
+LightGBM (sebelum tuning),15,Web-23Feb,155,1.0
+LightGBM (sebelum tuning),30,DoS-Hulk,26,1.0
+LightGBM (sebelum tuning),30,DoS-SlowHTTPTest,104,1.0
+LightGBM (sebelum tuning),30,FTP-BruteForce,59,1.0
+LightGBM (sebelum tuning),30,PortScan-1Mar,211,0.23696682464454977
+LightGBM (sebelum tuning),30,SSH-Bruteforce,56,1.0
+LightGBM (sebelum tuning),30,Web-23Feb,147,1.0
+LightGBM (sebelum tuning),60,DoS-Hulk,13,1.0
+LightGBM (sebelum tuning),60,DoS-SlowHTTPTest,54,1.0
+LightGBM (sebelum tuning),60,FTP-BruteForce,29,1.0
+LightGBM (sebelum tuning),60,PortScan-1Mar,139,0.08633093525179857
+LightGBM (sebelum tuning),60,SSH-Bruteforce,27,1.0
+LightGBM (sebelum tuning),60,Web-23Feb,101,1.0
+Regresi Logistik (setelah tuning),1,DoS-Hulk,771,1.0
+Regresi Logistik (setelah tuning),1,DoS-SlowHTTPTest,2671,0.9992512167727443
+Regresi Logistik (setelah tuning),1,FTP-BruteForce,1463,0.9993164730006835
+Regresi Logistik (setelah tuning),1,PortScan-1Mar,1892,0.9534883720930233
+Regresi Logistik (setelah tuning),1,SSH-Bruteforce,1327,1.0
+Regresi Logistik (setelah tuning),1,Web-23Feb,224,1.0
+Regresi Logistik (setelah tuning),5,DoS-Hulk,156,1.0
+Regresi Logistik (setelah tuning),5,DoS-SlowHTTPTest,616,0.9983766233766234
+Regresi Logistik (setelah tuning),5,FTP-BruteForce,343,1.0
+Regresi Logistik (setelah tuning),5,PortScan-1Mar,725,0.8951724137931034
+Regresi Logistik (setelah tuning),5,SSH-Bruteforce,317,1.0
+Regresi Logistik (setelah tuning),5,Web-23Feb,219,1.0
+Regresi Logistik (setelah tuning),15,DoS-Hulk,52,1.0
+Regresi Logistik (setelah tuning),15,DoS-SlowHTTPTest,210,1.0
+Regresi Logistik (setelah tuning),15,FTP-BruteForce,116,1.0
+Regresi Logistik (setelah tuning),15,PortScan-1Mar,334,0.811377245508982
+Regresi Logistik (setelah tuning),15,SSH-Bruteforce,104,1.0
+Regresi Logistik (setelah tuning),15,Web-23Feb,155,1.0
+Regresi Logistik (setelah tuning),30,DoS-Hulk,26,1.0
+Regresi Logistik (setelah tuning),30,DoS-SlowHTTPTest,104,1.0
+Regresi Logistik (setelah tuning),30,FTP-BruteForce,59,1.0
+Regresi Logistik (setelah tuning),30,PortScan-1Mar,211,0.7156398104265402
+Regresi Logistik (setelah tuning),30,SSH-Bruteforce,56,1.0
+Regresi Logistik (setelah tuning),30,Web-23Feb,147,1.0
+Regresi Logistik (setelah tuning),60,DoS-Hulk,13,1.0
+Regresi Logistik (setelah tuning),60,DoS-SlowHTTPTest,54,1.0
+Regresi Logistik (setelah tuning),60,FTP-BruteForce,29,1.0
+Regresi Logistik (setelah tuning),60,PortScan-1Mar,139,0.5539568345323741
+Regresi Logistik (setelah tuning),60,SSH-Bruteforce,27,1.0
+Regresi Logistik (setelah tuning),60,Web-23Feb,101,1.0
+Random Forest (setelah tuning),1,DoS-Hulk,771,1.0
+Random Forest (setelah tuning),1,DoS-SlowHTTPTest,2671,1.0
+Random Forest (setelah tuning),1,FTP-BruteForce,1463,1.0
+Random Forest (setelah tuning),1,PortScan-1Mar,1892,0.9968287526427061
+Random Forest (setelah tuning),1,SSH-Bruteforce,1327,1.0
+Random Forest (setelah tuning),1,Web-23Feb,224,1.0
+Random Forest (setelah tuning),5,DoS-Hulk,156,1.0
+Random Forest (setelah tuning),5,DoS-SlowHTTPTest,616,1.0
+Random Forest (setelah tuning),5,FTP-BruteForce,343,1.0
+Random Forest (setelah tuning),5,PortScan-1Mar,725,0.9917241379310345
+Random Forest (setelah tuning),5,SSH-Bruteforce,317,1.0
+Random Forest (setelah tuning),5,Web-23Feb,219,1.0
+Random Forest (setelah tuning),15,DoS-Hulk,52,1.0
+Random Forest (setelah tuning),15,DoS-SlowHTTPTest,210,1.0
+Random Forest (setelah tuning),15,FTP-BruteForce,116,1.0
+Random Forest (setelah tuning),15,PortScan-1Mar,334,1.0
+Random Forest (setelah tuning),15,SSH-Bruteforce,104,1.0
+Random Forest (setelah tuning),15,Web-23Feb,155,1.0
+Random Forest (setelah tuning),30,DoS-Hulk,26,1.0
+Random Forest (setelah tuning),30,DoS-SlowHTTPTest,104,1.0
+Random Forest (setelah tuning),30,FTP-BruteForce,59,1.0
+Random Forest (setelah tuning),30,PortScan-1Mar,211,1.0
+Random Forest (setelah tuning),30,SSH-Bruteforce,56,1.0
+Random Forest (setelah tuning),30,Web-23Feb,147,1.0
+Random Forest (setelah tuning),60,DoS-Hulk,13,1.0
+Random Forest (setelah tuning),60,DoS-SlowHTTPTest,54,1.0
+Random Forest (setelah tuning),60,FTP-BruteForce,29,1.0
+Random Forest (setelah tuning),60,PortScan-1Mar,139,0.9928057553956835
+Random Forest (setelah tuning),60,SSH-Bruteforce,27,1.0
+Random Forest (setelah tuning),60,Web-23Feb,101,1.0
+LightGBM (setelah tuning),1,DoS-Hulk,771,1.0
+LightGBM (setelah tuning),1,DoS-SlowHTTPTest,2671,1.0
+LightGBM (setelah tuning),1,FTP-BruteForce,1463,1.0
+LightGBM (setelah tuning),1,PortScan-1Mar,1892,0.9968287526427061
+LightGBM (setelah tuning),1,SSH-Bruteforce,1327,1.0
+LightGBM (setelah tuning),1,Web-23Feb,224,1.0
+LightGBM (setelah tuning),5,DoS-Hulk,156,1.0
+LightGBM (setelah tuning),5,DoS-SlowHTTPTest,616,1.0
+LightGBM (setelah tuning),5,FTP-BruteForce,343,1.0
+LightGBM (setelah tuning),5,PortScan-1Mar,725,0.9917241379310345
+LightGBM (setelah tuning),5,SSH-Bruteforce,317,1.0
+LightGBM (setelah tuning),5,Web-23Feb,219,1.0
+LightGBM (setelah tuning),15,DoS-Hulk,52,1.0
+LightGBM (setelah tuning),15,DoS-SlowHTTPTest,210,1.0
+LightGBM (setelah tuning),15,FTP-BruteForce,116,1.0
+LightGBM (setelah tuning),15,PortScan-1Mar,334,1.0
+LightGBM (setelah tuning),15,SSH-Bruteforce,104,1.0
+LightGBM (setelah tuning),15,Web-23Feb,155,1.0
+LightGBM (setelah tuning),30,DoS-Hulk,26,1.0
+LightGBM (setelah tuning),30,DoS-SlowHTTPTest,104,1.0
+LightGBM (setelah tuning),30,FTP-BruteForce,59,1.0
+LightGBM (setelah tuning),30,PortScan-1Mar,211,1.0
+LightGBM (setelah tuning),30,SSH-Bruteforce,56,1.0
+LightGBM (setelah tuning),30,Web-23Feb,147,1.0
+LightGBM (setelah tuning),60,DoS-Hulk,13,1.0
+LightGBM (setelah tuning),60,DoS-SlowHTTPTest,54,1.0
+LightGBM (setelah tuning),60,FTP-BruteForce,29,1.0
+LightGBM (setelah tuning),60,PortScan-1Mar,139,0.9928057553956835
+LightGBM (setelah tuning),60,SSH-Bruteforce,27,1.0
+LightGBM (setelah tuning),60,Web-23Feb,101,1.0
+Aturan ambang statis,1,DoS-Hulk,771,0.0
+Aturan ambang statis,1,DoS-SlowHTTPTest,2671,0.9962560838637214
+Aturan ambang statis,1,FTP-BruteForce,1463,0.9931647300068353
+Aturan ambang statis,1,PortScan-1Mar,1892,0.2938689217758985
+Aturan ambang statis,1,SSH-Bruteforce,1327,0.9924642049736248
+Aturan ambang statis,1,Web-23Feb,224,0.40625
+Aturan ambang statis,5,DoS-Hulk,156,0.0
+Aturan ambang statis,5,DoS-SlowHTTPTest,616,0.9821428571428571
+Aturan ambang statis,5,FTP-BruteForce,343,0.9708454810495627
+Aturan ambang statis,5,PortScan-1Mar,725,0.0
+Aturan ambang statis,5,SSH-Bruteforce,317,0.9684542586750788
+Aturan ambang statis,5,Web-23Feb,219,0.4155251141552511
+Aturan ambang statis,15,DoS-Hulk,52,0.0
+Aturan ambang statis,15,DoS-SlowHTTPTest,210,0.0
+Aturan ambang statis,15,FTP-BruteForce,116,0.0
+Aturan ambang statis,15,PortScan-1Mar,334,0.0
+Aturan ambang statis,15,SSH-Bruteforce,104,0.0
+Aturan ambang statis,15,Web-23Feb,155,0.5483870967741935
+Aturan ambang statis,30,DoS-Hulk,26,0.0
+Aturan ambang statis,30,DoS-SlowHTTPTest,104,0.0
+Aturan ambang statis,30,FTP-BruteForce,59,0.0
+Aturan ambang statis,30,PortScan-1Mar,211,0.0
+Aturan ambang statis,30,SSH-Bruteforce,56,0.0
+Aturan ambang statis,30,Web-23Feb,147,0.54421768707483
+Aturan ambang statis,60,DoS-Hulk,13,0.0
+Aturan ambang statis,60,DoS-SlowHTTPTest,54,0.0
+Aturan ambang statis,60,FTP-BruteForce,29,0.0
+Aturan ambang statis,60,PortScan-1Mar,139,0.0
+Aturan ambang statis,60,SSH-Bruteforce,27,0.0
+Aturan ambang statis,60,Web-23Feb,101,0.5247524752475248

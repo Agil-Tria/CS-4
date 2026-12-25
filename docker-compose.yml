@@ -1,0 +1,49 @@
+# SIGAP-IDS lapisan 2-5. Lapisan 1 (Suricata / replay PCAP) menulis ke ./data/live/eve.json
+name: sigap
+x-app: &app
+  image: sigap-ids:1.0
+  build: .
+  restart: unless-stopped
+  networks: [mgmt]
+services:
+  elasticsearch:
+    image: elasticsearch:8.17.0
+    environment: {discovery.type: single-node, xpack.security.enabled: "false", xpack.ml.enabled: "false", ES_JAVA_OPTS: "-Xms1g -Xmx1g"}
+    ports: ["127.0.0.1:9200:9200"]
+    volumes: ["es:/usr/share/elasticsearch/data"]
+    networks: [mgmt]
+  kibana:
+    image: kibana:8.17.0
+    environment: {ELASTICSEARCH_HOSTS: "http://elasticsearch:9200", TELEMETRY_OPTIN: "false"}
+    ports: ["127.0.0.1:5601:5601"]
+    depends_on: [elasticsearch]
+    networks: [mgmt]
+  ai-engine:                       # Lapisan 3
+    <<: *app
+    command: uvicorn sigap.engine:create_app --factory --host 0.0.0.0 --port 8000 --log-level warning
+    ports: ["127.0.0.1:8000:8000"]
+  pipeline:                        # Lapisan 2
+    <<: *app
+    command: python3 -m sigap.pipeline
+    environment: {ES_URL: "http://elasticsearch:9200", AI_URL: "http://ai-engine:8000", EVE_FILE: /live/eve.json, HMAC_KEY: "${HMAC_KEY:?jalankan scripts/make_env.py}", ENC_KEY: "${ENC_KEY}"}
+    volumes: ["./data/live:/live:ro"]
+    depends_on: [elasticsearch, ai-engine]
+  correlator:                      # Lapisan 4
+    <<: *app
+    command: python3 -m sigap.correlator
+    environment: {ES_URL: "http://elasticsearch:9200", SOAR_URL: "http://soar:8001", SOAR_KEY: "${SOAR_KEY}"}
+    depends_on: [elasticsearch, soar]
+  soar:                            # Lapisan 5
+    <<: *app
+    command: uvicorn sigap.soar:create_app --factory --host 0.0.0.0 --port 8001 --log-level warning
+    environment: {ES_URL: "http://elasticsearch:9200", ENFORCER_URL: "http://gateway:8002", SOAR_KEY: "${SOAR_KEY}", ENFORCER_KEY: "${ENFORCER_KEY}", HMAC_KEY: "${HMAC_KEY}", ENC_KEY: "${ENC_KEY}"}
+    ports: ["127.0.0.1:8001:8001"]
+    volumes: ["soar:/data"]
+  gateway:                         # penegak ipset/iptables di namespace jaringan container ini
+    <<: *app
+    command: uvicorn sigap.enforcer:create_app --factory --host 0.0.0.0 --port 8002 --log-level warning
+    cap_add: [NET_ADMIN]
+    environment: {ENFORCER_KEY: "${ENFORCER_KEY}"}
+networks:
+  mgmt: {ipam: {config: [{subnet: 10.66.9.0/24}]}}
+volumes: {es: {}, soar: {}}

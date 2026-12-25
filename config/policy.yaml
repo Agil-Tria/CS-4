@@ -1,0 +1,18 @@
+# Kebijakan respons bertingkat (Graduated Response) SIGAP-IDS
+risk:                      # risk = 100 * (w_score*skor_maks + w_volume*min(1,n/volume_ref) + w_asset*kritikalitas)
+  w_score: 0.60
+  w_volume: 0.25
+  w_asset: 0.15
+  volume_ref: 10           # jumlah alert yang dianggap bukti penuh
+asset_criticality: {default: 0.5, "172.31.69.25": 1.0, "172.31.69.28": 1.0}
+tiers:                     # batas bawah risiko
+  escalate: 60             # 60 - <85 : masuk antrean analis (Human-in-the-Loop)
+  block: 85                # >= 85    : blokir otomatis
+guards:
+  min_alerts_to_block: 5   # satu alert tidak pernah cukup untuk memblokir
+  max_auto_blocks_per_min: 30   # pemutus arus: selebihnya dialihkan ke analis
+  block_ttl_s: 900         # rollback otomatis
+whitelist:                 # tidak pernah diblokir otomatis, hanya eskalasi
+  - 127.0.0.0/8
+  - 172.31.0.0/16          # jaringan internal: insiden internal ditangani manusia
+  - 10.66.9.0/24           # jaringan manajemen

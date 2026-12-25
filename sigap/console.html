@@ -1,0 +1,18 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIGAP – Konsol Analis</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17212b}header{background:#17324d;color:#fff;padding:14px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0;flex:1}main{max-width:1100px;margin:20px auto;padding:0 16px}h2{font-size:16px;margin:24px 0 8px}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px 10px;border-bottom:1px solid #dde3e9;text-align:left;vertical-align:top}th{font-size:13px;color:#51606e}.w{overflow-x:auto}input,button{font:inherit;padding:6px 10px;border-radius:5px;border:1px solid #b6c1cb}button{cursor:pointer;background:#fff}.b{background:#b3261e;color:#fff;border-color:#b3261e}td:first-child,td:nth-child(2),td:last-child{white-space:nowrap}</style>
+<header><h1>SIGAP – Konsol Analis (Human-in-the-Loop)</h1><input id="n" placeholder="Nama analis" aria-label="Nama analis"><input id="k" type="password" placeholder="Kunci API" aria-label="Kunci API"><button onclick="go()">Muat</button></header>
+<main><p id="s">Isi nama dan kunci API, lalu tekan Muat.</p><h2>Menunggu keputusan</h2><div class="w"><table><thead><tr><th>Insiden<th>Sumber (pseudonim)<th>Kelas / MITRE<th>Risiko<th>Alert<th>Fitur pemicu (XAI)<th>Keputusan</thead><tbody id="p"></tbody></table></div>
+<h2>Jejak audit terbaru</h2><div class="w"><table><thead><tr><th>Waktu<th>Insiden<th>Kelas<th>Aksi<th>Pelaku<th>Alasan<th></thead><tbody id="a"></tbody></table></div></main>
+<script>
+const $=i=>document.getElementById(i);let T;
+async function api(u,b){const r=await fetch(u,{method:b?'POST':'GET',headers:{'X-API-Key':$('k').value,'Content-Type':'application/json'},body:b&&JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.detail);return j}
+function row(t,cells){const tr=t.insertRow();for(const c of cells){const td=tr.insertCell();c instanceof Node?td.append(c):td.textContent=c}return tr}
+function btn(txt,cls,f){const b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=f;return b}
+async function act(id,op){if(!$('n').value)return $('s').textContent='Isi nama analis lebih dulu.';const reason=prompt('Alasan ('+op+'):');if(reason===null)return;try{await api(`/incidents/${id}/${op}`,{analyst:$('n').value,reason})}catch(e){$('s').textContent=e.message}go()}
+async function go(){clearTimeout(T);try{const[p,a,v]=await Promise.all([api('/pending'),api('/audit'),api('/audit/verify')]);$('p').replaceChildren();$('a').replaceChildren();
+for(const i of p){const d=document.createElement('div');d.append(btn('Blokir','b',()=>act(i.incident_id,'approve')),' ',btn('Tolak','',()=>act(i.incident_id,'reject')));row($('p'),[i.incident_id,i.src_pseudo,i.label+' / '+i.mitre.technique_id,i.risk,i.alerts,i.top_features.join(', '),d])}
+if(!p.length)row($('p'),['Tidak ada insiden yang menunggu.']);const last={};a.forEach(x=>last[x.incident_id]=x);
+for(const x of a.slice(-25).reverse())row($('a'),[x['@timestamp'].slice(11,23),x.incident_id,x.label,x.action,x.actor,x.reason,x.action==='BLOCK'&&last[x.incident_id]===x?btn('Rollback','',()=>act(x.incident_id,'rollback')):'']);
+$('s').textContent=`${p.length} insiden menunggu · rantai audit ${v.valid?'utuh ('+v.entri+' entri)':'RUSAK di entri '+v.rusak_di}`;T=setTimeout(go,4000)}catch(e){$('s').textContent='Gagal memuat: '+e.message}}
+</script></html>

@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!sigap
+!config
+!models
+**/__pycache__

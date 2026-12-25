@@ -1,0 +1,60 @@
+{
+ "terdeteksi": "18/18",
+ "MTTD": {
+  "rata": 6.06,
+  "median": 1.28,
+  "min": 0.27,
+  "maks": 59.28,
+  "n": 18
+ },
+ "MTTD_non_web": {
+  "rata": 2.54,
+  "median": 1.28,
+  "min": 0.27,
+  "maks": 10.28,
+  "n": 15
+ },
+ "MTTD_web": {
+  "rata": 23.62,
+  "median": 6.28,
+  "min": 5.31,
+  "maks": 59.28,
+  "n": 3
+ },
+ "MTTR_blokir": {
+  "rata": 0.1,
+  "median": 0.02,
+  "min": 0.01,
+  "maks": 1.02,
+  "n": 12
+ },
+ "MTTR_ke_antrean_analis": {
+  "rata": 0.67,
+  "median": 0.0,
+  "min": 0.0,
+  "maks": 4.0,
+  "n": 6
+ },
+ "host_normal_diblokir": 0,
+ "host_normal_dieskalasi": 0,
+ "insiden_background": 38,
+ "tier_background": {
+  "LOGGED": 32,
+  "PENDING": 6
+ },
+ "alur_di_lini_masa": 214903,
+ "alur_diproses": 214903,
+ "alert_mentah": 214263,
+ "alert_digabung": 213876,
+ "insiden_total": 64,
+ "keterlambatan_maks_ms": 167.2,
+ "mesin_ai": {
+  "batches": 1587,
+  "p50_ms": 3.09819999984029,
+  "p95_ms": 7.698405699966308
+ },
+ "audit": {
+  "valid": true,
+  "entri": 64
+ }
+}

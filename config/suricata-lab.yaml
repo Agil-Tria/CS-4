@@ -1,0 +1,37 @@
+%YAML 1.1
+---
+# Konfigurasi minimal Suricata (Lapisan 1) untuk SIGAP-IDS.
+# Hanya metadata alur (flow) dan HTTP yang dicatat, bukan payload.
+vars:
+  address-groups: {HOME_NET: "[172.31.0.0/16,10.0.0.0/8,192.168.0.0/16]", EXTERNAL_NET: "!$HOME_NET"}
+default-log-dir: /var/log/suricata/
+stats: {enabled: no}
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - flow
+        - http: {extended: no}
+af-packet:
+  - interface: eth0
+    cluster-id: 99
+    cluster-type: cluster_flow
+app-layer:
+  protocols:
+    http: {enabled: yes}
+    ssh: {enabled: yes}
+    tls: {enabled: yes, detection-ports: {dp: 443}}
+    dns: {udp: {enabled: yes, detection-ports: {dp: 53}}, tcp: {enabled: yes, detection-ports: {dp: 53}}}
+    ftp: {enabled: yes}
+    smb: {enabled: yes, detection-ports: {dp: "139, 445"}}
+flow: {memcap: 1gb, hash-size: 65536, prealloc: 10000}
+flow-timeouts:
+  default: {new: 30, established: 120, closed: 0}
+  tcp: {new: 10, established: 120, closed: 0}
+  udp: {new: 10, established: 30}
+  icmp: {new: 10, established: 30}
+stream: {memcap: 1gb, checksum-validation: no, midstream: true, async-oneside: false}
+host-mode: sniffer-only
+runmode: autofp

@@ -1,0 +1,6 @@
+,benign,bruteforce,dos,portscan,webattack
+benign,89033,0,0,34,0
+bruteforce,0,78272,0,0,0
+dos,0,50000,50000,0,0
+portscan,20,0,0,49980,0
+webattack,0,0,24,0,206

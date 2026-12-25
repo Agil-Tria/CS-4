@@ -1,0 +1,26 @@
+{
+ "LightGBM batch 1": {
+  "p50_ms": 0.025,
+  "p95_ms": 0.045
+ },
+ "ONNX batch 1": {
+  "p50_ms": 0.011,
+  "p95_ms": 0.018
+ },
+ "TreeSHAP batch 1": {
+  "p50_ms": 1.524,
+  "p95_ms": 1.611
+ },
+ "LightGBM batch 512": {
+  "p50_ms": 8.119,
+  "p95_ms": 8.605
+ },
+ "ONNX batch 512": {
+  "p50_ms": 4.978,
+  "p95_ms": 5.19
+ },
+ "TreeSHAP batch 512": {
+  "p50_ms": 759.124,
+  "p95_ms": 994.637
+ }
+}

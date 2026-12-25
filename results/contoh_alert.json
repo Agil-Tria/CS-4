@@ -1,0 +1,48 @@
+{
+ "@timestamp": "2026-12-25T18:15:08.227+00:00",
+ "event_ingested": "2026-12-25T18:15:08.290+00:00",
+ "alert_id": "3dff1d3569f24102acf36c0f631b2deb",
+ "src_pseudo": "ip-e49ad8e0fb1c05a2",
+ "src_token": "gAAAAABrLrKs1huiH9NhN4BTpw1AatJkfrzYs-pj8Nu8mNiwsneNwxOsZ28iIQaMyYmlEib-aR2ttY1djP70jkkz8oUIOZXb9Q==",
+ "dest_ip": "172.31.69.13",
+ "dest_port": 3389,
+ "proto": "TCP",
+ "app_proto": "rdp",
+ "threat_score": 0.67102,
+ "label": "bruteforce",
+ "count": 1,
+ "aggregated": false,
+ "model_version": "1.0.0",
+ "mitre": {
+  "tactic": "TA0006 Credential Access",
+  "technique_id": "T1110",
+  "technique": "Brute Force"
+ },
+ "explanation": [
+  {
+   "feature": "w300_same_svc",
+   "value": 9.0,
+   "shap": -2.6873
+  },
+  {
+   "feature": "w60_same_svc",
+   "value": 3.0,
+   "shap": -1.1106
+  },
+  {
+   "feature": "w60_http",
+   "value": 0.0,
+   "shap": 0.6407
+  },
+  {
+   "feature": "dur",
+   "value": 16.9274,
+   "shap": -0.3581
+  },
+  {
+   "feature": "w300_ports",
+   "value": 1.0,
+   "shap": 0.2548
+  }
+ ]
+}
