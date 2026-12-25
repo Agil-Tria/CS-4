@@ -1,0 +1,255 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage[indonesian]{babel}
+\usepackage{amsmath,graphicx,booktabs,xcolor,listings,url,array,balance,cite,microtype}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{gambar/}}
+\newcommand{\ISI}[1]{\textcolor{red}{\textbf{[#1]}}}   % penanda yang WAJIB diisi kelompok
+\newcommand{\f}[1]{\texttt{\small #1}}
+\renewcommand{\lstlistingname}{Cuplikan}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,framesep=2pt,xleftmargin=3pt,xrightmargin=3pt,columns=fullflexible,keepspaces=true,showstringspaces=false,captionpos=b,aboveskip=5pt,belowskip=3pt}
+\addto\captionsindonesian{\renewcommand{\abstractname}{Abstrak}\renewcommand{\refname}{Daftar Pustaka}}
+\begin{document}
+\title{SIGAP-IDS: Deteksi dan Respons Intrusi Berbasis AI Secara \textit{End-to-End} dengan Penjelasan Model dan Kendali Manusia}
+\author{\IEEEauthorblockN{\ISI{Nama Anggota 1 (NIM)}, \ISI{Nama Anggota 2 (NIM)}, \ISI{Nama Anggota 3 (NIM)}}
+\IEEEauthorblockA{Program Studi S2 Informatika PJJ, \ISI{Nama Universitas}\\ \ISI{email anggota 1, email anggota 2, email anggota 3}}}
+\maketitle
+
+\begin{abstract}
+Analis \textit{Security Operations Center} (SOC) kewalahan oleh banyaknya peringatan, sedangkan sistem deteksi intrusi berbasis aturan mudah dihindari dengan serangan berlaju lambat. Makalah ini membangun SIGAP-IDS, purwarupa lima lapisan yang menghubungkan telemetri Suricata, ekstraksi fitur \textit{streaming}, inferensi LightGBM pada ONNX Runtime dengan penjelasan TreeSHAP, korelasi pada Elasticsearch yang dipetakan ke MITRE ATT\&CK, serta respons bertingkat dengan persetujuan analis. Sistem diuji dengan rekaman CSE-CIC-IDS2018 pada hari yang terpisah dari data latih, lalu diputar ulang pada kecepatan asli. Model mencapai F1 0,9999 dengan \textit{false positive rate} (FPR) 0,04\%, tetapi aturan statis pun mencapai 0,9992 sehingga angka tersebut tidak cukup membuktikan keunggulan. Perbedaan baru tampak pada serangan berlaju lambat: \textit{recall} aturan statis 0,11, sedangkan model 0,76 sebelum dan 0,9995 sesudah \textit{tuning}. Seluruh 18 kampanye serangan terdeteksi dengan \textit{mean time to detect} (MTTD) 6,06 detik (median 1,28) dan \textit{mean time to respond} (MTTR) blokir otomatis 0,10 detik, tanpa pemblokiran host normal. Analisis SHAP dan ablasi juga mengungkap bias data terhadap SSH yang tidak terlihat dari metrik agregat.
+\end{abstract}
+\renewcommand\IEEEkeywordsname{Kata kunci}
+\begin{IEEEkeywords}
+deteksi intrusi, \textit{explainable AI}, SIEM, SOAR, \textit{human-in-the-loop}, MITRE ATT\&CK
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+SOC modern mengandalkan banyak sensor yang menghasilkan peringatan jauh lebih cepat daripada kemampuan analis memeriksanya. Studi kualitatif terhadap praktisi SOC menunjukkan bahwa sebagian besar alarm yang disebut \textit{false positive} sebenarnya dipicu aktivitas sah, dan bahwa analis membutuhkan alarm yang andal, dapat dijelaskan, serta memiliki konteks~\cite{alahmadi}. Survei tentang prioritas peringatan juga menempatkan volume insiden sebagai penyebab kelelahan analis dan menekankan kerja sama manusia dan AI~\cite{jalalvand}.
+
+Pembelajaran mesin menawarkan deteksi yang lebih adaptif daripada aturan statis, tetapi penerapannya ke respons otomatis berisiko. Model yang keliru dapat memblokir pengguna sah. Evaluasi yang hanya melaporkan akurasi juga kerap mengabaikan syarat operasional seperti waktu komputasi~\cite{apruzzese} dan jebakan metodologis seperti korelasi semu~\cite{arp}. Pada sisi respons, uji pengguna atas enam perangkat \textit{security orchestration, automation, and response} (SOAR) menemukan kenaikan efisiensi, tetapi juga kekhawatiran analis senior terhadap otomasi berlebihan~\cite{bridges}.
+
+Makalah ini menjawab tiga rumusan masalah. \textbf{RM1:} bagaimana menghubungkan sensor, model AI, SIEM, dan SOAR menjadi satu alur \textit{real-time} tanpa \textit{bottleneck}? \textbf{RM2:} sejauh mana model AI lebih baik daripada aturan statis, termasuk terhadap serangan berlaju lambat? \textbf{RM3:} bagaimana membatasi risiko tindakan otomatis yang salah?
+
+Kontribusi kami adalah: (1) purwarupa lima lapisan yang dapat direproduksi dengan Docker; (2) evaluasi yang membandingkan model dengan aturan statis dan menguji penjarangan serangan, bukan hanya serangan bervolume penuh; (3) mekanisme respons bertingkat dengan \textit{whitelist}, batas bukti, pembatalan otomatis, dan jejak audit; serta (4) contoh nyata pemakaian \textit{explainable AI} (XAI) untuk menemukan bias data latih.
+
+\section{Tinjauan Pustaka dan Arsitektur Sistem}
+\subsection{Posisi terhadap Studi Terkait}
+Neupane dkk. meninjau metode IDS yang dapat dijelaskan dan mengusulkan arsitektur dengan manusia di dalam alur~\cite{neupane}. Tinjauan sistematis terbaru menemukan bahwa model berbasis pohon dan aturan disukai karena mudah ditafsirkan, tetapi penjelasan \textit{real-time} masih menjadi celah~\cite{mohale}. Untuk data tabular berukuran sedang, model berbasis pohon tetap unggul atas pembelajaran mendalam~\cite{grinsztajn}. Karena itu kami memilih LightGBM, dengan TreeSHAP~\cite{lundberg} sebagai penjelas.
+
+Dari sisi data, Sarhan dkk. menunjukkan pentingnya himpunan fitur alur yang seragam~\cite{sarhan}. Liu dkk. menemukan banyak kesalahan pada CIC-IDS2017 dan CSE-CIC-IDS2018~\cite{liu}. Kami tidak memakai berkas CSV bawaan dataset; fitur dihitung ulang dari PCAP. Dari sisi respons, Kinyua dan Awuah membedakan \textit{human-in-the-loop} dari \textit{human-on-the-loop}~\cite{kinyua}. SIGAP-IDS menggabungkan keduanya: tindakan berisiko sedang menunggu analis, sedangkan tindakan berkeyakinan tinggi berjalan otomatis dan dapat dibatalkan. Tabel~\ref{tab:posisi} merangkum posisi tersebut.
+
+\begin{table}[t]\centering\caption{Cakupan Studi Terkait dan Makalah Ini}\label{tab:posisi}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}\toprule Studi & XAI & Peran manusia & Respons & Purwarupa diuji\\\midrule
+Neupane dkk.~\cite{neupane} & ya & ya & -- & --\\ Mohale \& Obagbuwa~\cite{mohale} & ya & -- & -- & --\\ Kinyua \& Awuah~\cite{kinyua} & -- & ya & ya & --\\ Bridges dkk.~\cite{bridges} & -- & ya & ya & ya (komersial)\\\textbf{SIGAP-IDS} & ya & ya & ya & ya (terbuka)\\\bottomrule\end{tabular}
+
+\vspace{2pt}\raggedright\scriptsize Tanda ``--'' berarti bukan fokus utama studi tersebut.\end{table}
+
+\begin{figure*}[t]\centering
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=2mm]},
+ b/.style={draw=black!65,rounded corners=2pt,align=center,minimum height=13mm,text width=27mm,fill=white},
+ h/.style={font=\footnotesize\bfseries,align=center,text width=30mm},l/.style={font=\scriptsize,align=center}]
+\foreach \i/\t in {0/{Lapisan 1\\Pengumpulan},1/{Lapisan 2\\Pra-pemrosesan},2/{Lapisan 3\\Mesin AI},3/{Lapisan 4\\SIEM \& korelasi},4/{Lapisan 5\\SOAR}}
+ {\fill[blue!6,rounded corners=3pt] (\i*3.55-1.58,-3.0) rectangle (\i*3.55+1.58,1.75); \node[h] at (\i*3.55,1.3) {\t};}
+\node[b] (a) at (0,0) {Suricata 7\\$\rightarrow$ \f{eve.json}};
+\node[b] (p) at (3.55,0) {Fitur \textit{streaming}\\jendela 10/60/300 s};
+\node[b] (m) at (7.1,0) {LightGBM\\ONNX Runtime};
+\node[b] (e) at (10.65,0) {Elasticsearch 8.17\\MITRE ATT\&CK};
+\node[b] (s) at (14.2,0) {\textit{Playbook}\\respons bertingkat};
+\node[b] (d) at (3.55,-2.1) {Peredam alert,\\pseudonimisasi IP};
+\node[b] (x) at (7.1,-2.1) {TreeSHAP\\(alert terpilih)};
+\node[b] (k) at (10.65,-2.1) {Korelator 1 s;\\dasbor Kibana};
+\node[b] (f) at (14.2,-2.1) {ipset/iptables;\\konsol analis};
+\draw[->] (a)--(p); \draw[->] ([yshift=2mm]p.east)--([yshift=2mm]m.west); \draw[->] ([yshift=-2mm]m.west)--([yshift=-2mm]p.east);
+\draw[->] (p)--(d); \draw[<->] (d)--(x);
+\draw[->] (d.south) -- ++(0,-.55) -| node[l,pos=.25,below]{alert JSON (IP tersamar)} ($(e.west)+(-.32,0)$) -- (e.west);
+\draw[<->] (e)--(k); \draw[->] (k.east) -- ++(.36,0) |- (s.west); \draw[->] (s)--(f);
+\end{tikzpicture}
+\caption{Arsitektur lima lapisan SIGAP-IDS dan alur datanya. Lapisan 2 meminta skor untuk semua alur, tetapi meminta penjelasan hanya untuk alert yang akan disimpan. Korelator mengirim insiden ke SOAR melalui \textit{webhook}.}\label{fig:arsitektur}\end{figure*}
+
+\subsection{Arsitektur dan Tumpukan Perangkat Lunak}
+Gambar~\ref{fig:arsitektur} memperlihatkan lima lapisan sistem, dan Tabel~\ref{tab:stack} merinci perangkat lunaknya. Setiap komponen berjalan sebagai kontainer terpisah. Lapisan~1 menulis \f{eve.json} sehingga sumbernya dapat diganti dari pemutar ulang PCAP menjadi Suricata langsung tanpa mengubah lapisan lain.
+
+\begin{table}[t]\centering\caption{Spesifikasi Tumpukan Perangkat Lunak}\label{tab:stack}\footnotesize
+\begin{tabular}{@{}clp{42mm}@{}}\toprule L & Komponen & Fungsi\\\midrule
+1 & Suricata 7.0.3 & Metadata alur dan HTTP, tanpa payload\\
+2 & Python 3.12, orjson & 44 fitur, \textit{micro-batch} 512 alur\\
+3 & FastAPI, ONNX Runtime 1.32 & Skor ancaman dan kelas\\
+  & LightGBM 4.7 & Pelatihan dan TreeSHAP\\
+4 & Elasticsearch/Kibana 8.17 & Indeks, agregasi korelasi, dasbor\\
+5 & FastAPI, SQLite & \textit{Playbook}, antrean analis, audit\\
+  & ipset, iptables & Penegakan blokir dengan masa berlaku\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Skema Alert}
+Setiap alert memuat skor ancaman, kelas, teknik MITRE ATT\&CK~\cite{mitre}, lima fitur penyumbang terbesar, dan dua bentuk identitas sumber: pseudonim untuk korelasi dan token terenkripsi yang hanya dapat dibuka SOAR. Contohnya ada pada Cuplikan~\ref{lst:alert}.
+
+\subsection{Strategi Optimasi Latensi}\label{sec:latensi}
+Versi awal menghitung TreeSHAP untuk setiap alur berbahaya. Saat pemutaran DoS-Hulk, mesin AI memakai 97\% satu inti CPU dan laju pemrosesan tertahan di sekitar 1.000 alur per detik sehingga antrean menumpuk. Tiga perubahan diterapkan: (1) model diekspor ke ONNX; (2) alur diproses dalam \textit{micro-batch}; dan (3) penjelasan dihitung hanya untuk alert yang lolos peredam, yaitu 20 alert pertama per pasangan sumber dan kelas tiap menit ditambah ringkasan tiap dua detik. Skor tetap dihitung untuk semua alur.
+
+\section{Metodologi Implementasi dan Pengujian}
+\subsection{Data dan Pembagiannya}
+Data berasal dari PCAP asli CSE-CIC-IDS2018~\cite{cic2018}, yang dibangun dengan pendekatan profil trafik dari~\cite{sharafaldin}. Kami mengambil rekaman dua server korban, dua host yang terinfeksi, dan sejumlah \textit{workstation} pada tujuh hari, lalu mengolahnya dengan Suricata menjadi 2.776.881 alur. Label mengikuti jadwal serangan resmi dan dicocokkan ulang dengan IP serta jam pada PCAP. Port scan dilabeli dari perilaku host terinfeksi menuju subnet internal.
+
+Data dibagi menurut hari, bukan secara acak (Tabel~\ref{tab:data}), supaya alur dari kampanye yang sama tidak bocor ke data uji. DoS-Hulk dan SlowHTTPTest tidak pernah dilihat saat pelatihan. \textit{Brute force} hanya terekam pada satu hari sehingga dibagi menurut waktu dengan proporsi 60/10/30. Validasi untuk skenario lain memakai 20\% bagian akhir tiap hari latih. Alur masuk dari internet yang tidak berlabel dipisahkan sebagai \textit{background} dan dilaporkan tersendiri, karena kebenarannya tidak diketahui.
+
+\begin{table}[t]\centering\caption{Jumlah Alur Latih dan Uji (Setelah Pembatasan per Skenario)}\label{tab:data}\footnotesize
+\begin{tabular}{@{}llrr@{}}\toprule Kelas & Skenario (tanggal 2018) & Latih & Uji\\\midrule
+Normal & \textit{Workstation} (semua hari) & 78.958 & 89.067\\
+\textit{Brute force} & FTP (14 Feb) & 40.000 & 50.000\\ & SSH (14 Feb) & 40.000 & 28.272\\
+DoS & GoldenEye (15 Feb) & 23.656 & --\\ & Slowloris (15 Feb) & 6.644 & --\\ & Hulk (16 Feb) & -- & 50.000\\ & SlowHTTPTest (16 Feb) & -- & 50.000\\
+Port scan & 28 Feb / 1 Mar & 40.000 & 50.000\\ Serangan web & 22 Feb / 23 Feb & 166 & 230\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Rekayasa Fitur}
+Terdapat 44 fitur dalam tiga kelompok: 21 fitur alur (durasi, paket, byte, bendera TCP, protokol aplikasi), 10 fitur HTTP (panjang dan entropi URL, jumlah token SQL dan XSS, kode status), dan 13 fitur jendela geser per sumber selama 10, 60, dan 300 detik. Jendela 300 detik ditujukan untuk serangan lambat. URL didekode berulang dan komentar SQL dibuang sebelum dihitung agar penyamaran sederhana tidak lolos. Alamat IP, nomor port, waktu absolut, dan \textit{user-agent} sengaja tidak dijadikan fitur. Kode ekstraksi yang sama dipakai saat pelatihan dan saat berjalan, sehingga tidak ada perbedaan fitur antara keduanya.
+
+\subsection{Model, Ambang, dan XAI}
+Skor ancaman didefinisikan sebagai $s = 1 - P(\text{normal})$. Alur menjadi alert bila $s \ge \tau$, dan kelasnya adalah kelas serangan dengan probabilitas terbesar. Pada tahap \textit{tuning}, $\tau$ dipilih sebagai ambang terkecil dengan FPR validasi paling tinggi 0,1\% dalam rentang $[0{,}30;\,0{,}95]$; untuk LightGBM diperoleh $\tau=0{,}30$, yaitu batas bawah rentang. LightGBM dibandingkan dengan regresi logistik, \textit{random forest}, dan aturan statis. Aturan statis memakai ambang seperti lebih dari 20 port per menit atau lebih dari 10 koneksi per menit ke layanan login.
+
+\subsection{Korelasi dan Respons Bertingkat}
+Korelator menjalankan agregasi Elasticsearch tiap detik untuk mengelompokkan alert per sumber dan kelas dalam 120 detik. Risiko insiden dihitung dengan
+\begin{equation} R = 100\left(0{,}60\,s_{\max} + 0{,}25\min\!\left(1,\tfrac{n}{10}\right) + 0{,}15\,a\right)\label{eq:risiko}\end{equation}
+dengan $s_{\max}$ skor tertinggi, $n$ jumlah alert, dan $a$ kekritisan aset. Bobot ditetapkan secara rancangan agar satu alert tidak pernah cukup untuk memicu blokir. Tabel~\ref{tab:tier} menunjukkan tindakannya.
+
+\begin{table}[t]\centering\caption{Kebijakan \textit{Graduated Response}}\label{tab:tier}\footnotesize
+\begin{tabular}{@{}lp{34mm}p{30mm}@{}}\toprule Tingkat & Syarat & Tindakan\\\midrule
+Catat & $R<60$ & Simpan di SIEM\\ Eskalasi & $60\le R<85$, sumber di \textit{whitelist}, atau bukti kurang & Antrean analis: setujui atau tolak\\ Blokir & $R\ge 85$ dan $n\ge 5$ & ipset, batal otomatis setelah 15 menit\\\bottomrule\end{tabular}\end{table}
+
+Selain ambang, ada empat pengaman. Jaringan internal dan manajemen berada di \textit{whitelist} sehingga tidak pernah diblokir otomatis. Lebih dari 30 blokir otomatis per menit memicu pemutus arus yang mengalihkan keputusan ke analis. Bila firewall gagal, insiden juga dialihkan ke analis. Keputusan analis tidak dapat ditimpa oleh \textit{playbook}. Setiap tindakan dicatat dalam jejak audit yang dirantai dengan SHA-256.
+
+\subsection{Skenario Pengujian Empat Tahap}
+\textbf{\textit{Baseline}:} trafik normal dari hari uji untuk mengukur FPR, dan lima host normal pada uji langsung. \textbf{\textit{Red teaming}:} rekaman serangan dari hari uji diputar terhadap sistem. \textbf{\textit{Validation}:} metrik klasifikasi dihitung pada data uji, sedangkan MTTD dan MTTR dihitung dari jejak SIEM dan SOAR. \textbf{\textit{Tuning}:} kelemahan yang ditemukan diperbaiki hanya dengan data latih, kemudian diuji ulang.
+
+Uji \textit{evasion} berlaju lambat dilakukan dengan menjarangkan alur serangan sehingga jeda rata-ratanya 1, 5, 15, 30, dan 60 detik (variasi acak $\pm$30\%), lalu menghitung ulang semua fitur jendela. Pada tahap \textit{tuning}, versi jarang dari kampanye latih dengan jeda 3, 10, 20, dan 45 detik ditambahkan ke data latih. Jeda uji sengaja dibuat berbeda.
+
+Uji ujung ke ujung memutar 18 potongan kampanye (enam skenario, masing-masing tiga) dan lima host normal selama 170 detik pada kecepatan asli. Total 415.554 peristiwa diputar, 214.903 di antaranya alur. Alur yang tidak tertutup dilepas 10 detik setelah paket terakhirnya, meniru \textit{timeout} Suricata. Setiap potongan diberi IP sumber berbeda agar insidennya saling lepas. MTTD adalah selisih waktu alur serangan pertama dan pembukaan insiden pertama. MTTR adalah selisih waktu insiden dan pemasangan aturan blokir, atau masuknya insiden ke antrean analis. Pengujian diulang dua kali dari keadaan bersih; hasil pengulangan kedua dilaporkan kecuali disebutkan lain.
+
+\section{Hasil dan Pembahasan}
+\subsection{Performa Klasifikasi}
+Tabel~\ref{tab:model} memuat hasil pada data uji. Pada serangan bervolume penuh semua metode hampir sempurna, termasuk aturan statis dengan F1 0,9992. Artinya data uji ini mudah dipisahkan: median jumlah alur per sumber dalam 300 detik adalah 5.192 untuk SSH \textit{brute force} dan 124 untuk trafik normal. F1 setinggi ini tidak kami klaim sebagai bukti keunggulan model. Temuan tersebut sejalan dengan peringatan tentang evaluasi pembelajaran mesin untuk keamanan~\cite{arp,apruzzese}.
+
+\begin{table*}[t]\centering\caption{Perbandingan Metode pada Data Uji. Kolom ``Serangan lambat'' Memakai Jeda 15, 30, dan 60 Detik}\label{tab:model}\footnotesize
+\begin{tabular}{@{}llccccccccc@{}}\toprule & & \multicolumn{5}{c}{Volume penuh} & \multicolumn{3}{c}{Serangan lambat} & Alert pada\\\cmidrule(lr){3-7}\cmidrule(lr){8-10} Metode & Tahap & Precision & Recall & F1 & FPR & Macro-F1 & Precision & Recall & F1 & \textit{background}\\\midrule
+Aturan statis & -- & 1,0000 & 0,9985 & 0,9992 & 0,00\% & 0,800 & 0,995 & 0,113 & 0,202 & 7,0\%\\
+Regresi logistik & sebelum & 0,9999 & 0,9998 & 0,9999 & 0,02\% & 0,877 & 0,984 & 0,538 & 0,696 & 5,8\%\\
+\textit{Random forest} & sebelum & 1,0000 & 0,9999 & 0,9999 & 0,00\% & 0,883 & 1,000 & 0,680 & 0,810 & 7,9\%\\
+LightGBM & sebelum & 1,0000 & 0,9999 & 0,9999 & 0,00\% & 0,882 & 1,000 & 0,758 & 0,863 & 2,4\%\\
+Regresi logistik & sesudah & 0,9994 & 0,9999 & 0,9996 & 0,15\% & 0,873 & 0,927 & 0,904 & 0,916 & 72,6\%\\
+\textit{Random forest} & sesudah & 0,9996 & 0,9999 & 0,9998 & 0,10\% & 0,872 & 0,957 & 0,9995 & 0,978 & 93,6\%\\
+\textbf{LightGBM} & \textbf{sesudah} & \textbf{0,9999} & \textbf{0,9999} & \textbf{0,9999} & \textbf{0,04\%} & \textbf{0,874} & \textbf{0,983} & \textbf{0,9995} & \textbf{0,991} & \textbf{46,9\%}\\\bottomrule\end{tabular}\end{table*}
+
+Macro-F1 tertahan di sekitar 0,87 karena satu sebab. Seluruh 50.000 alur SlowHTTPTest terdeteksi sebagai serangan, tetapi diberi kelas \textit{brute force}. Pemeriksaan PCAP menunjukkan bahwa alur berlabel SlowHTTPTest adalah koneksi TCP yang gagal ke port~21, dengan pola yang sama seperti FTP \textit{brute force} pada data latih. Ini konsisten dengan laporan kesalahan dataset oleh Liu dkk.~\cite{liu}, sehingga kami tidak mengubah label demi menaikkan skor.
+
+\subsection{Ketahanan terhadap Serangan Lambat}
+Gambar~\ref{fig:slow} menunjukkan perbedaan yang tersembunyi pada Tabel~\ref{tab:model}. Pada jeda 15 detik, \textit{recall} aturan statis tinggal 0,09. Model sebelum \textit{tuning} juga melemah, terutama pada port scan yang \textit{recall}-nya turun dari 0,92 (jeda 1 detik) menjadi 0,09 (jeda 60 detik). Setelah \textit{tuning}, \textit{recall} gabungan mencapai sedikitnya 0,997 pada semua jeda.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{slowrate.pdf}\caption{\textit{Recall} terhadap jeda antaralur serangan, semua skenario digabung menurut jumlah alur.}\label{fig:slow}\end{figure}
+
+\textit{Tuning} ini ada harganya. FPR naik dari 0\% menjadi 0,04\%, dan alur \textit{background} yang menjadi alert melonjak dari 2,4\% menjadi 46,9\%. Alur tersebut adalah koneksi masuk dari internet ke server terbuka. Sebagian mungkin memang pemindaian, tetapi tanpa label kami tidak dapat memastikannya. Karena itu peredaman dan korelasi pada lapisan berikutnya menjadi penting.
+
+\subsection{XAI Mengungkap Bias Data}
+Secara global, fitur dengan rata-rata $|\text{SHAP}|$ terbesar adalah \f{w300\_same\_svc} (0,64), \f{w300\_ports} (0,64), dan \f{w60\_http} (0,61). Model terutama melihat perilaku sumber dalam jendela waktu. Namun, penjelasan per alert menunjukkan hal lain. Pada alert SSH pertama (Cuplikan~\ref{lst:alert}), sumber baru membuat satu koneksi, tetapi skornya sudah 0,9997 karena \f{app\_ssh} menyumbang +6,06. Penyebabnya, data latih tidak memuat satu pun alur SSH normal.
+
+Kami mengujinya dengan ablasi (Tabel~\ref{tab:ablasi}). Menghapus \f{app\_ssh}, bahkan semua fitur protokol aplikasi, tidak mengubah hasil: 179 dari 179 alur SSH \textit{background} tetap ditandai. Jadi masalahnya terletak pada data, bukan pada satu fitur. Konsekuensinya, \textit{recall} SSH yang sempurna pada serangan lambat tidak boleh dibaca sebagai kemampuan membedakan penyerang dari administrator yang sah. Metrik agregat tidak memperlihatkan masalah ini.
+
+\begin{table}[t]\centering\caption{Ablasi Fitur Protokol Aplikasi (LightGBM, $\tau=0{,}30$)}\label{tab:ablasi}\footnotesize
+\begin{tabular}{@{}lcccc@{}}\toprule Fitur & FPR & Recall & Alert & Alert SSH\\ & & lambat & \textit{background} & \textit{background}\\\midrule
+44 fitur & 0,04\% & 0,9995 & 46,9\% & 179/179\\ Tanpa \f{app\_ssh} & 0,04\% & 0,9990 & 46,3\% & 179/179\\ Tanpa semua \f{app\_*} & 0,04\% & 0,9995 & 53,7\% & 179/179\\\bottomrule\end{tabular}\end{table}
+
+\begin{lstlisting}[float=t,label=lst:alert,caption={Transformasi log mentah menjadi alert dan tindakan SOAR (dipersingkat). IP sumber pada log mentah adalah alamat dokumentasi pengganti.}]
+# 1. Log mentah Suricata (eve.json)
+{"event_type":"flow","src_ip":"203.0.113.20",
+ "dest_ip":"172.31.69.25","dest_port":22,
+ "app_proto":"ssh",
+ "flow":{"pkts_toserver":24,"pkts_toclient":23,
+ "bytes_toserver":3520,"bytes_toclient":4191,...},
+ "timestamp":"2026-12-25T18:12:38.392193+0000"}
+# 2. Alert di SIEM (sigap-alerts)
+{"event_ingested":"2026-12-25T18:12:38.455+00:00",
+ "src_pseudo":"ip-e44a637f7c895082",
+ "src_token":"gAAAAABrLrIW...","threat_score":0.99972,
+ "label":"bruteforce",
+ "mitre":{"technique_id":"T1110",...},
+ "explanation":[
+  {"feature":"app_ssh","value":1.0,"shap":6.0582},
+  {"feature":"w300_same_svc","value":1.0,"shap":-1.576},
+  {"feature":"pkts_s","value":24.0,"shap":0.7145}]}
+# 3. Tindakan SOAR (sigap-soar)
+{"@timestamp":"2026-12-25T18:12:39.295+00:00",
+ "incident_id":"INC-76db8f5f63","action":"BLOCK",
+ "actor":"playbook","risk":95.0,
+ "reason":"risiko 95.0 dengan 8 alert; TTL 900s"}
+\end{lstlisting}
+
+\subsection{Kinerja Ujung ke Ujung}
+Seluruh 18 kampanye terdeteksi pada kedua pengulangan (Tabel~\ref{tab:e2e}). MTTD rata-rata 6,06 detik, sedangkan mediannya 1,28 detik. Rata-rata tertarik oleh satu kasus 59,28 detik pada serangan web (Gambar~\ref{fig:mttd}): sesi HTTP panjang baru dinilai setelah alurnya berakhir. Port scan membutuhkan sekitar 8 detik karena hampir semua \textit{probe} tidak berbalas dan baru dilaporkan setelah \textit{timeout} 10 detik; deteksinya dipicu oleh beberapa koneksi ke port terbuka yang selesai lebih dahulu.
+
+\begin{table}[t]\centering\caption{Hasil Uji Ujung ke Ujung (Rata-Rata per Skenario, $n=3$)}\label{tab:e2e}\footnotesize
+\begin{tabular}{@{}lcccl@{}}\toprule Skenario & Terdeteksi & MTTD (s) & MTTR (s) & Tindakan\\\midrule
+FTP \textit{brute force} & 3/3 & 0,94 & 0,02 & Blokir\\ SSH \textit{brute force} & 3/3 & 1,28 & 0,01 & Blokir\\ DoS Hulk & 3/3 & 0,95 & 0,35 & Blokir\\ SlowHTTPTest & 3/3 & 1,27 & 0,01 & Blokir\\
+Port scan & 3/3 & 8,28 & 1,33$^{*}$ & Eskalasi\\ Serangan web & 3/3 & 23,62 & 0,00$^{*}$ & Eskalasi\\\midrule \textbf{Semua} & \textbf{18/18} & \textbf{6,06} & \textbf{0,10}$^{\dagger}$ & \\\bottomrule\end{tabular}
+
+\vspace{2pt}\raggedright\scriptsize $^{*}$Waktu sampai masuk antrean analis, tidak termasuk waktu keputusan manusia. $^{\dagger}$Hanya 12 kampanye yang diblokir otomatis.\end{table}
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{mttd.pdf}\caption{MTTD setiap kampanye pada dua pengulangan. Sebagian titik saling menutupi karena korelator berjalan tiap satu detik.}\label{fig:mttd}\end{figure}
+
+Dua belas kampanye eksternal diblokir otomatis dengan MTTR rata-rata 0,10 detik (0,26 detik pada pengulangan pertama). Enam lainnya masuk antrean analis: port scan karena sumbernya jaringan internal yang masuk \textit{whitelist}, dan serangan web karena jumlah alurnya belum cukup sebagai bukti. Tidak ada host normal yang diblokir atau dieskalasi, tetapi empat dari lima memunculkan satu insiden berisiko rendah (33--41) yang hanya dicatat.
+
+Sistem memproses seluruh 214.903 alur dengan keterlambatan terbesar 167~ms. Dari 214.263 alur berbahaya, SIEM menampilkan 64 insiden; 38 di antaranya berasal dari sumber \textit{background}, dan hanya enam dari 38 itu yang memerlukan analis. Gambar~\ref{fig:kibana} menampilkan dasbor SIEM, dan Gambar~\ref{fig:konsol} menampilkan antrean keputusan. Uji fungsi persetujuan, penolakan, dan pembatalan menunjukkan isi ipset berubah dari 12 menjadi 13 alamat setelah persetujuan dan kembali menjadi 12 setelah pembatalan.
+
+\begin{figure*}[t]\centering\includegraphics[width=.86\textwidth]{kibana.png}\caption{Dasbor SIEM setelah uji ujung ke ujung: alur berbahaya per waktu, sebaran kelas dan respons, insiden, serta pemetaan MITRE ATT\&CK.}\label{fig:kibana}\end{figure*}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{konsol.png}\caption{Konsol analis (\textit{human-in-the-loop}). Setiap insiden menampilkan risiko, jumlah alert, dan fitur pemicunya.}\label{fig:konsol}\end{figure}
+
+\subsection{Dampak Optimasi Latensi}
+Tabel~\ref{tab:latensi} menjelaskan \textit{bottleneck} pada Bagian~\ref{sec:latensi}. Untuk 512 alur, TreeSHAP membutuhkan sekitar 150 kali waktu inferensi ONNX. Setelah penjelasan dibatasi pada alert terpilih, laju serangan yang sama terproses tanpa penumpukan antrean dan waktu layanan mesin AI per \textit{batch} memiliki p95 7,7~ms.
+
+\begin{table}[t]\centering\caption{Latensi pada Satu Utas CPU (ms)}\label{tab:latensi}\footnotesize
+\begin{tabular}{@{}lrrrr@{}}\toprule & \multicolumn{2}{c}{1 alur} & \multicolumn{2}{c}{512 alur}\\\cmidrule(lr){2-3}\cmidrule(l){4-5} Operasi & p50 & p95 & p50 & p95\\\midrule
+LightGBM & 0,025 & 0,045 & 8,12 & 8,61\\ ONNX Runtime & 0,011 & 0,018 & 4,98 & 5,19\\ TreeSHAP & 1,524 & 1,611 & 759,12 & 994,64\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Tata Kelola dan Etika}
+Pasal 4 ayat (3) UU No.~27 Tahun 2022 memasukkan data yang dikombinasikan untuk mengidentifikasi seseorang sebagai data pribadi umum, dan Pasal 39 mewajibkan pengendali mencegah akses yang tidak sah~\cite{uupdp}. Alamat IP yang digabung dengan catatan aktivitas berpotensi masuk kategori itu, sehingga kami memperlakukannya sebagai data pribadi. SIEM hanya menyimpan pseudonim HMAC-SHA256 dan token terenkripsi. Payload, \textit{user-agent}, dan URL tidak disimpan. Pencarian salah satu IP penyerang di seluruh indeks SIEM setelah pengujian tidak menemukan satu dokumen pun.
+
+Langkah ini adalah pseudonimisasi, bukan anonimisasi penuh, karena pemegang kunci masih dapat memulihkan IP. Pemulihan dibatasi pada SOAR untuk keperluan pemblokiran. IP server tujuan tidak disamarkan, dan retensi otomatis belum diterapkan. Dari sisi akuntabilitas, setiap keputusan menyimpan pelaku, alasan, dan fitur pemicunya, sedangkan rantai hash membuat perubahan catatan dapat diketahui.
+
+\subsection{Keterbatasan Sistem}
+\begin{itemize}
+\item Serangan berasal dari pemutaran ulang rekaman, bukan serangan langsung. Aturan blokir terpasang, tetapi trafik pemutaran tidak melewati firewall tersebut, sehingga MTTR mengukur pemasangan aturan dan bukan berhentinya serangan.
+\item Uji serangan lambat adalah penjarangan data terekam; isi dan durasi tiap alurnya tidak berubah.
+\item Data latih tidak memiliki SSH, FTP, dan RDP normal, sehingga FPR untuk akses administrator sah tidak terukur.
+\item Data berasal dari tahun 2018, dan sampel serangan web hanya 230 alur uji.
+\item Alur panjang baru dinilai setelah berakhir.
+\item Ambang aturan statis ditetapkan penulis; aturan lain yang lebih ketat dapat menghasilkan \textit{recall} dan FPR berbeda.
+\item Bobot risiko pada~(\ref{eq:risiko}) ditentukan secara rancangan dan belum dioptimasi.
+\item Elasticsearch berjalan tanpa autentikasi dan hanya layak untuk lab.
+\end{itemize}
+
+\section{Kesimpulan dan Pengembangan Lanjutan}
+SIGAP-IDS menghubungkan lima lapisan dari telemetri sampai pemblokiran dan memproses 214.903 alur pada kecepatan asli tanpa penumpukan antrean (RM1). Model AI tidak lebih unggul secara berarti pada serangan bervolume besar, tetapi jauh lebih tahan pada serangan lambat: \textit{recall} 0,9995 berbanding 0,11, dengan konsekuensi alert \textit{background} yang meningkat (RM2). Respons bertingkat menghasilkan 12 blokir otomatis dan enam eskalasi tanpa memblokir host normal (RM3). XAI terbukti berguna bukan hanya untuk analis, tetapi juga untuk menemukan bias data latih.
+
+Pengembangan berikutnya adalah mengumpulkan trafik administrasi yang sah, menguji serangan langsung di lab terisolasi dengan firewall yang dilalui trafik, menilai alur panjang sebelum berakhir, serta memanfaatkan keputusan analis sebagai umpan balik untuk menyesuaikan ambang dan bobot risiko.
+
+\section*{Ketersediaan Artefak}
+Kode, model, data pemutaran ulang, dan hasil uji: \url{https://github.com/Agil-Tria/CS-4}. Video demonstrasi: \ISI{tautan video YouTube unlisted}.
+
+\section*{Pernyataan Penggunaan AI}
+Asisten AI generatif (Claude Code) digunakan untuk membantu penulisan kode, pelaksanaan eksperimen, dan penyusunan naskah. \ISI{Sesuaikan dengan kontribusi nyata tiap anggota dan aturan dosen; nyatakan bahwa penulis telah memeriksa isi naskah hanya setelah benar-benar dilakukan}
+
+\balance
+\begin{thebibliography}{00}\footnotesize
+\bibitem{alahmadi} B. A. Alahmadi, L. Axon, and I. Martinovic, ``99\% false positives: A qualitative study of SOC analysts' perspectives on security alarms,'' in \textit{Proc. 31st USENIX Security Symp.}, Boston, MA, USA, 2022, pp. 2783--2800.
+\bibitem{jalalvand} F. Jalalvand, M. Baruwal Chhetri, S. Nepal, and C. Paris, ``Alert prioritisation in security operations centres: A systematic survey on criteria and methods,'' \textit{ACM Comput. Surv.}, vol. 57, no. 2, art. 42, 2025, doi: 10.1145/3695462.
+\bibitem{apruzzese} G. Apruzzese, P. Laskov, and J. Schneider, ``SoK: Pragmatic assessment of machine learning for network intrusion detection,'' in \textit{Proc. IEEE 8th Eur. Symp. Secur. Privacy (EuroS\&P)}, Delft, Netherlands, 2023, pp. 592--614, doi: 10.1109/EuroSP57164.2023.00042.
+\bibitem{arp} D. Arp \textit{et al.}, ``Dos and don'ts of machine learning in computer security,'' in \textit{Proc. 31st USENIX Security Symp.}, Boston, MA, USA, 2022, pp. 3971--3988.
+\bibitem{bridges} R. A. Bridges \textit{et al.}, ``Testing SOAR tools in use,'' \textit{Comput. Secur.}, vol. 129, art. 103201, 2023, doi: 10.1016/j.cose.2023.103201.
+\bibitem{neupane} S. Neupane \textit{et al.}, ``Explainable intrusion detection systems (X-IDS): A survey of current methods, challenges, and opportunities,'' \textit{IEEE Access}, vol. 10, pp. 112392--112415, 2022, doi: 10.1109/ACCESS.2022.3216617.
+\bibitem{mohale} V. Z. Mohale and I. C. Obagbuwa, ``A systematic review on the integration of explainable artificial intelligence in intrusion detection systems to enhancing transparency and interpretability in cybersecurity,'' \textit{Front. Artif. Intell.}, vol. 8, 2025, doi: 10.3389/frai.2025.1526221.
+\bibitem{grinsztajn} L. Grinsztajn, E. Oyallon, and G. Varoquaux, ``Why do tree-based models still outperform deep learning on typical tabular data?'' in \textit{Proc. 36th Conf. Neural Inf. Process. Syst. (NeurIPS), Datasets and Benchmarks Track}, 2022.
+\bibitem{lundberg} S. M. Lundberg \textit{et al.}, ``From local explanations to global understanding with explainable AI for trees,'' \textit{Nat. Mach. Intell.}, vol. 2, no. 1, pp. 56--67, 2020, doi: 10.1038/s42256-019-0138-9.
+\bibitem{sarhan} M. Sarhan, S. Layeghy, and M. Portmann, ``Towards a standard feature set for network intrusion detection system datasets,'' \textit{Mobile Netw. Appl.}, vol. 27, no. 1, pp. 357--370, 2022, doi: 10.1007/s11036-021-01843-0.
+\bibitem{liu} L. Liu, G. Engelen, T. Lynar, D. Essam, and W. Joosen, ``Error prevalence in NIDS datasets: A case study on CIC-IDS-2017 and CSE-CIC-IDS-2018,'' in \textit{Proc. IEEE Conf. Commun. Netw. Secur. (CNS)}, 2022, pp. 254--262, doi: 10.1109/CNS56114.2022.9947235.
+\bibitem{kinyua} J. Kinyua and L. Awuah, ``AI/ML in security orchestration, automation and response: Future research directions,'' \textit{Intell. Autom. Soft Comput.}, vol. 28, no. 2, 2021, doi: 10.32604/iasc.2021.016240.
+\bibitem{mitre} The MITRE Corporation, ``MITRE ATT\&CK.'' [Online]. Available: \url{https://attack.mitre.org}
+\bibitem{cic2018} Canadian Institute for Cybersecurity and Communications Security Establishment, ``CSE-CIC-IDS2018 on AWS,'' 2018. [Online]. Available: \url{https://www.unb.ca/cic/datasets/ids-2018.html}
+\bibitem{sharafaldin} I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, ``Toward generating a new intrusion detection dataset and intrusion traffic characterization,'' in \textit{Proc. 4th Int. Conf. Inf. Syst. Secur. Privacy (ICISSP)}, 2018, pp. 108--116, doi: 10.5220/0006639801080116.
+\bibitem{uupdp} Republik Indonesia, ``Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi,'' 2022. [Online]. Available: \url{https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/undang-undang-nomor-27-tahun-2022}
+\end{thebibliography}
+\end{document}
