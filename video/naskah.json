@@ -1,0 +1,121 @@
+[
+ {
+  "id": "judul",
+  "teks": [
+   "Halo. Video ini mendemonstrasikan SIGAP-IDS, sistem deteksi dan respons intrusi berbasis AI dari ujung ke ujung, untuk Tugas 4 mata kuliah Cyber Security."
+  ]
+ },
+ {
+  "id": "masalah",
+  "teks": [
+   "Masalahnya begini. Analis keamanan kebanjiran peringatan, sedangkan aturan deteksi yang statis mudah dihindari dengan serangan yang sengaja dibuat lambat.",
+   "Model AI bisa membantu, tetapi kalau langsung diberi wewenang memblokir, kesalahannya bisa memutus pengguna yang sah. Jadi, tindakan otomatisnya harus dibatasi."
+  ]
+ },
+ {
+  "id": "arsitektur",
+  "teks": [
+   "SIGAP-IDS terdiri dari lima lapisan. Lapisan satu, Suricata, mencatat metadata lalu lintas jaringan.",
+   "Lapisan dua mengubah log menjadi empat puluh empat fitur secara langsung. Lapisan tiga menjalankan model LightGBM dan menjelaskan alasannya dengan metode SHAP.",
+   "Lapisan empat menyimpan dan mengorelasikan alert di Elasticsearch, lengkap dengan pemetaan MITRE ATT&CK.",
+   "Lapisan lima memilih respons sesuai risiko: dicatat, diserahkan ke analis, atau diblokir otomatis."
+  ]
+ },
+ {
+  "id": "metode",
+  "teks": [
+   "Data latih dan data uji kami pisahkan berdasarkan hari rekaman, bukan diacak, supaya model tidak mendapat bocoran. Serangan DoS Hulk bahkan tidak pernah dilihat model saat dilatih.",
+   "Pengujian dibagi menjadi empat tahap: baseline dengan lalu lintas normal, red teaming dengan rekaman serangan, validasi metrik, lalu tuning untuk memperbaiki kelemahan.",
+   "Kami juga menguji upaya penghindaran, dengan menjarangkan serangan sampai satu koneksi per menit."
+  ]
+ },
+ {
+  "id": "siap",
+  "teks": [
+   "Sekarang kita lihat sistemnya berjalan. Setiap komponen adalah kontainer Docker yang terpisah.",
+   "Mesin AI melaporkan versi model dan ambang batas yang aktif. Daftar blokir di firewall saat ini masih kosong."
+  ]
+ },
+ {
+  "id": "kebijakan",
+  "teks": [
+   "Ini berkas kebijakan responsnya. Skor risiko dihitung dari keyakinan model, jumlah alert, dan pentingnya aset yang diserang.",
+   "Risiko enam puluh ke atas diserahkan ke analis. Blokir otomatis baru boleh terjadi jika risikonya minimal delapan puluh lima, dan buktinya paling sedikit lima alert.",
+   "Jaringan internal masuk daftar putih, dan setiap blokir punya batas waktu lima belas menit."
+  ]
+ },
+ {
+  "id": "serangan",
+  "teks": [
+   "Pengujian dimulai. Kami memutar ulang rekaman serangan asli dari dataset CSE-CIC-IDS2018 pada kecepatan aslinya. Jadi ini rekaman, bukan serangan langsung.",
+   "Ada delapan belas kampanye serangan, bercampur dengan lalu lintas dari lima komputer normal.",
+   "Panel bawah menampilkan tindakan SOAR secara langsung. Brute force terhadap FTP dan SSH terdeteksi dan diblokir dalam hitungan detik.",
+   "Berikutnya DoS Hulk, dengan ribuan koneksi per detik. Lonjakannya terlihat di dasbor Kibana.",
+   "Port scan berasal dari jaringan internal yang masuk daftar putih. Karena itu, sistem tidak memblokirnya, tetapi menyerahkannya kepada analis.",
+   "Dari ratusan ribu alur berbahaya, analis hanya melihat puluhan insiden, karena alert yang serupa digabungkan."
+  ]
+ },
+ {
+  "id": "alert",
+  "teks": [
+   "Mari kita telusuri satu serangan. Bagian pertama adalah log mentah dari Suricata: satu koneksi SSH, lengkap dengan jumlah paket dan byte.",
+   "Bagian kedua adalah alert di SIEM. Ada skor ancaman, kelas serangan, dan teknik MITRE T1110, yaitu brute force.",
+   "Alamat IP sumbernya sudah diganti dengan pseudonim. Di bawahnya ada fitur yang paling memengaruhi keputusan model.",
+   "Penjelasan ini berguna. Pengaruh terbesar datang dari fitur SSH, dan itu mengungkap kelemahan data latih yang akan kita bahas nanti.",
+   "Bagian ketiga adalah tindakan SOAR, beserta alasan dan masa berlaku blokirnya."
+  ]
+ },
+ {
+  "id": "hitl",
+  "teks": [
+   "Ini konsol analis. Insiden berisiko sedang menunggu keputusan manusia, lengkap dengan skor risiko dan fitur pemicunya.",
+   "Sekarang kita setujui pemblokiran satu serangan web.",
+   "Untuk insiden port scan ini, kita pilih tolak. Setelah ditolak, sistem tidak akan memblokirnya lagi.",
+   "Kalau ternyata salah blokir, analis bisa membatalkannya dengan tombol rollback. Semua keputusan tercatat di jejak audit."
+  ]
+ },
+ {
+  "id": "privasi",
+  "teks": [
+   "Kita periksa firewall. Alamat yang diblokir benar-benar masuk ke ipset, dan akan terhapus sendiri setelah lima belas menit.",
+   "Untuk privasi, kita cari alamat IP asli penyerang di seluruh indeks SIEM. Hasilnya nol dokumen, sejalan dengan prinsip pelindungan data pribadi.",
+   "Rantai audit juga diperiksa, dan hasilnya masih utuh."
+  ]
+ },
+ {
+  "id": "latensi",
+  "teks": [
+   "Agar tetap cepat, model dijalankan dengan ONNX Runtime, dan penjelasan SHAP hanya dihitung untuk alert yang masuk ke SIEM.",
+   "Alasannya sederhana. Untuk lima ratus dua belas koneksi, penjelasan butuh sekitar tujuh ratus enam puluh milidetik, sedangkan prediksinya hanya lima milidetik."
+  ]
+ },
+ {
+  "id": "evaluasi",
+  "teks": [
+   "Sekarang evaluasinya. Seluruh waktu deteksi dan respons dihitung dari jejak SIEM dan SOAR yang baru saja terekam.",
+   "Delapan belas kampanye dapat dilihat pada tabel ini, beserta tindakan yang diambil. Tidak ada komputer normal yang diblokir."
+  ]
+ },
+ {
+  "id": "hasil",
+  "teks": [
+   "Pada data uji, model mencapai F1 nol koma sembilan sembilan sembilan sembilan. Namun, aturan statis pun hampir sama tinggi, sehingga angka itu saja belum membuktikan keunggulan AI.",
+   "Perbedaannya baru terlihat pada serangan lambat. Aturan statis hanya menangkap sekitar sebelas persen, sedangkan model menangkap hampir semuanya setelah tuning.",
+   "Tuning itu ada harganya: alert dari lalu lintas internet tak berlabel ikut naik, dari dua persen menjadi empat puluh tujuh persen."
+  ]
+ },
+ {
+  "id": "batasan",
+  "teks": [
+   "Sistem ini masih punya keterbatasan. Serangannya berasal dari rekaman, dan lalu lintasnya tidak melewati firewall yang dipasangi aturan blokir.",
+   "Data latih juga tidak memuat SSH normal, sehingga model cenderung menganggap semua SSH sebagai serangan. Temuan ini muncul berkat penjelasan model.",
+   "Langkah berikutnya adalah menguji serangan langsung di lab terisolasi dan menambah data akses administrator yang sah."
+  ]
+ },
+ {
+  "id": "tutup",
+  "teks": [
+   "Kode, model, data uji, dan petunjuk menjalankan sistem tersedia di repositori GitHub. Terima kasih sudah menonton."
+  ]
+ }
+]
